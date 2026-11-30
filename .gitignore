@@ -1,0 +1,50 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+
+# Node.js
+node_modules/
+dist/
+build/
+coverage/
+.vite/
+
+# AI model artifacts
+*.gguf
+*.safetensors
+.cache/
+model_cache/
+
+# Private recordings
+uploads/
+recordings/
+*.wav
+*.webm
+*.mp3
+
+# Database files
+*.sqlite3
+postgres_data/
+
+# Logs
+*.log
+logs/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
