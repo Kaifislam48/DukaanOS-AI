@@ -66,7 +66,7 @@ async def process_conversation(
 
     command = " ".join(
         request.transcript.casefold().split()
-    ).strip(" .!?,")
+    ).strip(" .!?,\u0964")
 
     confirmations = {
         "yes",
@@ -75,6 +75,11 @@ async def process_conversation(
         "haan kar do",
         "ha kar do",
         "yes confirm",
+        "\u0939\u093e\u0901",
+        "\u0939\u093e\u0902",
+        "\u0939\u093e\u0901 \u0915\u0930 \u0926\u094b",
+        "\u0939\u093e\u0902 \u0915\u0930 \u0926\u094b",
+        "\u0939\u093e\u0901 \u0915\u0930 \u0926\u094b\u0964",
     }
 
     cancellations = {
@@ -82,6 +87,9 @@ async def process_conversation(
         "cancel karo",
         "radd karo",
         "mat karo",
+        "\u0915\u0948\u0902\u0938\u0932 \u0915\u0930\u094b",
+        "\u0930\u0926\u094d\u0926 \u0915\u0930\u094b",
+        "\u092e\u0924 \u0915\u0930\u094b",
     }
 
     pending = conversation_store.get(session_id)
@@ -281,3 +289,4 @@ async def process_conversation(
         "Udhaar, repayment ya balance ke baare mein batayein.",
         pending=pending,
     )
+
