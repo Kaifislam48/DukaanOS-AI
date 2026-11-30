@@ -1,4 +1,4 @@
-﻿from uuid import uuid4
+from uuid import uuid4
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -289,4 +289,3 @@ async def process_conversation(
         "Udhaar, repayment ya balance ke baare mein batayein.",
         pending=pending,
     )
-

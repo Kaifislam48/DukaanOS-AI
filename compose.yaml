@@ -1,6 +1,7 @@
 name: dukaanos
 
 services:
+
   db:
     image: postgres:16-alpine
     restart: unless-stopped
@@ -14,12 +15,45 @@ services:
       - postgres_data:/var/lib/postgresql/data
 
     healthcheck:
-      test:
-        - CMD-SHELL
-        - pg_isready -U dukaanos -d dukaanos
+      test: ["CMD-SHELL", "pg_isready -U dukaanos -d dukaanos"]
       interval: 5s
       timeout: 5s
       retries: 10
+
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+
+    environment:
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_CONTEXT_LENGTH: "2048"
+      OLLAMA_NO_CLOUD: "1"
+
+    volumes:
+      - ollama_data:/root/.ollama
+
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 10s
+      retries: 15
+      start_period: 20s
+
+  model-init:
+    image: ollama/ollama:latest
+
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+
+    entrypoint: ["ollama"]
+    command: ["pull", "qwen2.5:3b"]
+
+    depends_on:
+      ollama:
+        condition: service_healthy
+
+    restart: "no"
 
   backend:
     build:
@@ -31,28 +65,50 @@ services:
       APP_NAME: DukaanOS AI
       APP_ENV: development
       DATABASE_URL: postgresql+psycopg://dukaanos:dukaanos_demo@db:5432/dukaanos
-      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      OLLAMA_BASE_URL: http://ollama:11434
       OLLAMA_MODEL: qwen2.5:3b
 
     ports:
       - "127.0.0.1:8000:8000"
 
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-
     depends_on:
       db:
         condition: service_healthy
+      model-init:
+        condition: service_completed_successfully
 
     healthcheck:
       test:
         - CMD
         - python
         - -c
-        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=5)"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: /api/v1
+
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:8080:80"
+
+    depends_on:
+      backend:
+        condition: service_healthy
+
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/health"]
       interval: 10s
       timeout: 5s
       retries: 5
 
 volumes:
   postgres_data:
+  ollama_data:
